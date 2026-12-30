@@ -1,0 +1,19 @@
+menu "Distributed Edge Gateway Node Configuration"
+
+config WIFI_SSID
+    string "Wi-Fi SSID"
+    default "industrial-edge-lan"
+
+config WIFI_PASSWORD
+    string "Wi-Fi Password"
+    default "changeme"
+
+config EDGE_NODE_ID
+    string "Edge Node ID"
+    default "stm32_motor_01"
+
+config EDGE_MQTT_URI
+    string "Local Southbound Edge Broker URI"
+    default "mqtt://192.168.1.100:18884"
+
+endmenu

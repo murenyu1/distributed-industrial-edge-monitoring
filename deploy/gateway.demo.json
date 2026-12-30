@@ -1,0 +1,109 @@
+{
+  "schema_version": 5,
+  "gateway_id": "dist-edge-demo",
+  "mqtt": {
+    "host": "127.0.0.1",
+    "port": 18883
+  },
+  "southbound_mqtt": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 18884,
+    "client_id": "dist-edge-demo-sb"
+  },
+  "queue_capacity": 2048,
+  "devices": [
+    {
+      "id": "plc-modbus-a",
+      "host": "127.0.0.1",
+      "port": 15020,
+      "slave": 1,
+      "period_ms": 500,
+      "points": [
+        { "id": "u16", "address": 0, "type": "uint16", "order": "AB", "scale": 1 },
+        { "id": "float", "address": 6, "type": "float32", "order": "ABCD", "scale": 0.1 }
+      ]
+    },
+    {
+      "id": "plc-modbus-b",
+      "host": "127.0.0.1",
+      "port": 15021,
+      "slave": 1,
+      "period_ms": 1000,
+      "points": [
+        { "id": "u16", "address": 0, "type": "uint16", "order": "AB", "scale": 1 },
+        { "id": "float", "address": 6, "type": "float32", "order": "ABCD", "scale": 0.1 }
+      ]
+    }
+  ],
+  "southbound_nodes": [
+    {
+      "id": "stm32_motor_01",
+      "period_ms": 2000,
+      "min_period_ms": 200,
+      "max_period_ms": 10000,
+      "points": [
+        { "id": "temp_c", "type": "float32" },
+        { "id": "vib_mms", "type": "float32" },
+        { "id": "curr_a", "type": "float32" }
+      ]
+    }
+  ],
+  "storage": {
+    "path": "/tmp/dist-edge-demo.db",
+    "max_pending": 50000,
+    "max_history": 100000,
+    "history_days": 7,
+    "max_bytes": 268435456,
+    "busy_timeout_ms": 200
+  },
+  "alarm": {
+    "hold_ms": 1000,
+    "recover_ms": 500,
+    "quality_hold_ms": 1000,
+    "quality_recover_ms": 500,
+    "stale_ms": 6000,
+    "offline_ms": 8000,
+    "online_hold_ms": 500,
+    "rules": [
+      { "device_id": "plc-modbus-a", "point_id": "float", "low": 0.0, "low_recover": 0.5, "high_recover": 1.5, "high": 2.0 },
+      { "device_id": "plc-modbus-b", "point_id": "float", "low": 0.0, "low_recover": 0.5, "high_recover": 1.5, "high": 2.0 },
+      { "device_id": "stm32_motor_01", "point_id": "temp_c", "low": -10.0, "low_recover": 0.0, "high_recover": 78.0, "high": 85.0 },
+      { "device_id": "stm32_motor_01", "point_id": "vib_mms", "low": 0.0, "low_recover": 0.1, "high_recover": 6.0, "high": 7.5 },
+      { "device_id": "stm32_motor_01", "point_id": "curr_a", "low": 0.0, "low_recover": 0.5, "high_recover": 18.0, "high": 22.0 }
+    ]
+  },
+  "analytics": {
+    "enabled": true,
+    "ma_window": 5,
+    "zscore_window": 30,
+    "zscore_min_samples": 10,
+    "zscore_k": 3.0,
+    "zscore_epsilon": 0.000001,
+    "ewma_alpha": 0.2,
+    "ewma_limit_l": 3.0,
+    "ewma_warmup": 10,
+    "correlation_rules": [
+      {
+        "id": "motor_thermal_overload",
+        "device_id": "stm32_motor_01",
+        "points": ["temp_c", "vib_mms", "curr_a"],
+        "min_triggered": 2,
+        "consecutive_cycles": 3
+      }
+    ]
+  },
+  "adaptive_control": {
+    "enabled": true,
+    "ack_timeout_ms": 2000,
+    "max_retries": 3,
+    "ttl_ms": 5000,
+    "l0_period_ms": 2000,
+    "l1_period_ms": 1000,
+    "l2_period_ms": 500,
+    "l3_period_ms": 200,
+    "downshift_l1_cycles": 10,
+    "downshift_l2_cycles": 10,
+    "downshift_l3_cycles": 15
+  }
+}
